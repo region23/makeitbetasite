@@ -384,6 +384,9 @@ function v2WordStress(raw, expected) {
   return [vowels.length, k < 0 ? null : String(k + 1)];
 }
 
+// text.py _stress_variants: stress options the table lacks (замка́, за́мке); set by the Frontend constructor.
+let STRESS_VARIANTS = {};
+
 function v2Pronunciation(spelling, marks, raw, table, requireStress = false) {
   if (marks.length > 1) throw new UnsupportedAccent(`несколько основных ударений: ${spelling}`);
   let desired = marks.length ? String(marks[0]) : (table.defaults[spelling] ?? null);
@@ -396,7 +399,7 @@ function v2Pronunciation(spelling, marks, raw, table, requireStress = false) {
     throw new UnsupportedAccent(`не удалось определить ударение основы ${spelling}`);
   }
   if (vowels === expected && current === desired) return raw;
-  const variant = (table.variants[spelling] || {})[desired];
+  const variant = (table.variants[spelling] || {})[desired] || (STRESS_VARIANTS[spelling] || {})[desired];
   if (variant !== undefined && !variant.includes(" ") && wordStress(variant)[1] === desired) return variant;
   if (vowels === expected && expected === 1 && desired === "1") {
     const units = removeStress(raw).split(SEPARATOR);
@@ -454,7 +457,8 @@ function v2Compound(word, raw, table, rawFor, forms = {}) {
 export class Frontend {
   /** espeak: the module from tv-espeak.mjs; pronunciations: the "pronunciations" object of the model JSON;
    *  homographs: homograph_defaults.json ({word: {default}}); homographModel: homograph_model.json. */
-  constructor(espeak, pronunciations, homographs, homographModel = {}, stressForms = {}) {
+  constructor(espeak, pronunciations, homographs, homographModel = {}, stressForms = {}, stressVariants = {}) {
+    STRESS_VARIANTS = stressVariants;
     this.stressForms = stressForms;         // stress_forms.json: word forms outside the table (text.py _stress_forms)
     this.homographModel = homographModel;   // homograph_model.json: per-word stress in context (text.py _context_stress)
     this.espeak = espeak;
