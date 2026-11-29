@@ -228,11 +228,14 @@ function roman(token) {
   }
   return total;
 }
-export function russianLetterNames(text) {
+// bilingual.py _caps_words: 4-6 letter all-caps tokens read as English words (ATLAS, UNIX); set by the constructor.
+let CAPS_WORDS = new Set();
+export function russianLetterNames(text, caps = CAPS_WORDS) {
   if (!/[а-яё]/iu.test(text)) return text;
   text = text.replace(/(?<![A-Za-z0-9/])[IVXL]+(?![A-Za-z0-9/])/gu, (m) => (roman(m) ? String(roman(m)) : m));
   return text.replace(/(?<![A-Za-z0-9])[A-Z]{2,6}(?:\/[A-Z]{2,6})*(?![A-Za-z0-9])/gu,
-    (m) => [...m].filter((ch) => ch !== "/").map((ch) => LETTER_NAMES[ch]).join(" "));
+    (m) => (m.length >= 4 && caps.has(m.toLowerCase()) ? m.toLowerCase()
+      : [...m].filter((ch) => ch !== "/").map((ch) => LETTER_NAMES[ch]).join(" ")));
 }
 
 // text.py _compound_split: eSpeak stresses the first part of видео-/аудио-... compounds; read the unstressed prefix
@@ -457,8 +460,9 @@ function v2Compound(word, raw, table, rawFor, forms = {}) {
 export class Frontend {
   /** espeak: the module from tv-espeak.mjs; pronunciations: the "pronunciations" object of the model JSON;
    *  homographs: homograph_defaults.json ({word: {default}}); homographModel: homograph_model.json. */
-  constructor(espeak, pronunciations, homographs, homographModel = {}, stressForms = {}, stressVariants = {}) {
+  constructor(espeak, pronunciations, homographs, homographModel = {}, stressForms = {}, stressVariants = {}, capsWords = []) {
     STRESS_VARIANTS = stressVariants;
+    CAPS_WORDS = new Set(capsWords);
     this.stressForms = stressForms;         // stress_forms.json: word forms outside the table (text.py _stress_forms)
     this.homographModel = homographModel;   // homograph_model.json: per-word stress in context (text.py _context_stress)
     this.espeak = espeak;

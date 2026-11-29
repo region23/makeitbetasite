@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/tinyvanya/tinyvanya.css?v=20261128-v048b">
+  <link rel="stylesheet" href="/tinyvanya/tinyvanya.css?v=20261129-v049b">
   <script>(function(){var stored=localStorage.getItem('theme');var dark=stored?stored==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',dark?'dark':'light');})();</script>
 <link rel="stylesheet" href="/site-shell/site-shell.css">
 </head>
@@ -116,7 +116,7 @@
         <div class="tv-card"><h3>Интонация</h3><p>Её задаёт пунктуация: «?» поднимает тон в конце вопроса, «!» даёт восклицание, запятая, «—», «:» и «…» — паузы. Если вопрос прозвучит как утверждение, модель сама это заметит и поднимет тон.</p><code>Ты придёшь? · Нет — я занят!</code></div>
         <div class="tv-card"><h3>Главное слово вопроса</h3><p>Поставьте «^» перед словом, о котором спрашиваете. Модель поднимет на нём тон, если подъём слишком слабый.</p><code>Ты купил ^хлеб? · ^Ты купил хлеб?</code></div>
         <div class="tv-card"><h3>Числа и даты</h3><p>Время, суммы, даты и годы раскрываются в слова сами, с нужным падежом: «3 мая» — «третьего мая», «в 2026 году», «с 5 до 7» — «с пяти до семи». Сложные случаи можно написать словами.</p><code>3 мая · в 2026 году · с 5 до 7 · в 15:30</code></div>
-        <div class="tv-card"><h3>Английские слова</h3><p>Пишите их латиницей. Сокращения в русской фразе читаются русскими названиями букв, римские числа — числами. При первой фразе с латиницей браузер один раз загрузит английское произношение, около 15 МБ.</p><code>API — «эй пи ай» · XIX век</code></div>
+        <div class="tv-card"><h3>Английские слова</h3><p>Пишите их латиницей. Сокращения в русской фразе читаются русскими названиями букв (а такие, как ATLAS или UNIX, — словом), римские числа — числами. При первой фразе с латиницей браузер один раз загрузит английское произношение, около 15 МБ.</p><code>API — «эй пи ай» · XIX век</code></div>
         <div class="tv-card"><h3>Темп и высота</h3><p>В демо есть темп. В коде ещё высота голоса <span class="mono">pitch_shift</span> (0,058 — около полутона) и размах интонации <span class="mono">pitch_range</span>.</p><code>--speed 1.1</code></div>
         <div class="tv-card"><h3>Длинный текст</h3><p>Текст любой длины читается по предложениям, звук склеивается. Слишком длинная фраза делится по запятым.</p><code>--text-file book.txt</code></div>
       </div>
@@ -136,7 +136,7 @@
     <section class="tv-section" id="run" aria-labelledby="run-title">
       <header><span class="tv-label">Запуск</span><h2 id="run-title">Модель в своём проекте</h2>
         <p class="tv-muted">Веса, инструкция, Core ML для iPhone и пакет для Python — в <a href="https://huggingface.co/region23/tiny-vanya" target="_blank" rel="noopener noreferrer">репозитории на Hugging Face</a>.</p></header>
-<pre><code>pip install "tiny-vanya[onnx] @ https://huggingface.co/region23/tiny-vanya/resolve/v0.4.5/code/tiny_vanya-0.4.5-py3-none-any.whl"
+<pre><code>pip install "tiny-vanya[onnx] @ https://huggingface.co/region23/tiny-vanya/resolve/v0.4.6/code/tiny_vanya-0.4.6-py3-none-any.whl"
 hf download region23/tiny-vanya --revision v0.4 --include "onnx/*" --local-dir tiny-vanya
 python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
   --text "Здравствуйте! Встречу перенесли на 15:30." --output hello.wav</code></pre>
@@ -147,7 +147,7 @@ python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
         <ul>
           <li>Только два фиксированных голоса, клонирования голоса нет.</li>
           <li>Слово, на котором поднимается тон в вопросе, модель выбирает сама; поправить можно знаком «^».</li>
-          <li>Редкие слова вне словарей получают ударение от eSpeak NG. Омографы по смыслу различаются для 232 слов, остальные читаются в самом частом варианте.</li>
+          <li>Редкие слова вне словарей получают ударение от eSpeak NG. Омографы по смыслу различаются для 312 слов, остальные читаются в самом частом варианте.</li>
           <li>Английский — только американский. Английские слова в русских фразах звучат понятнее, чем в v0.3, но пока не так чисто, как у учителя.</li>
         </ul></div>
       <div class="tv-section"><header><span class="tv-label">Лицензия</span><h2>Можно в продукт</h2></header>
@@ -169,7 +169,7 @@ python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
 </footer>
 <!-- site-footer:end -->
   <script src="/script.js"></script>
-  <script type="module" src="/tinyvanya/tinyvanya.js?v=20261128-v048"></script>
+  <script type="module" src="/tinyvanya/tinyvanya.js?v=20261129-v049"></script>
 <script src="/site-shell/site-shell.js" defer></script>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">

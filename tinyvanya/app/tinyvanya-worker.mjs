@@ -4,14 +4,14 @@
 //               {type: "error", id, message}
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.29.0/dist/ort.wasm.min.mjs";
 import TinyVanyaEspeak from "./espeak/tv-espeak.mjs";
-import { Frontend, NothingToPronounce, UnsupportedAccent, utterances } from "./tinyvanya-frontend.mjs?v=20261128-v048";
-import { Speech } from "./tinyvanya-speech.mjs?v=20261128-v048";
-import { loadEnglish } from "./tinyvanya-english.mjs?v=20261128-v048";
+import { Frontend, NothingToPronounce, UnsupportedAccent, utterances } from "./tinyvanya-frontend.mjs?v=20261129-v049";
+import { Speech } from "./tinyvanya-speech.mjs?v=20261129-v049";
+import { loadEnglish } from "./tinyvanya-english.mjs?v=20261129-v049";
 
 const RELEASE = "v0.4.2";
 const MODEL_BASE = `https://huggingface.co/region23/tiny-vanya/resolve/${RELEASE}/`;
 const CACHE = `tiny-vanya-${RELEASE}`;
-const DATA = "20261128-v048";   // version of the front-end data files (homograph model, stress forms)
+const DATA = "20261129-v049";   // version of the front-end data files (homograph model, stress forms)
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.29.0/dist/";
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
 
@@ -26,15 +26,16 @@ const speeches = {};       // voice -> Promise<Speech>
 async function loadBase() {
   if (!base) base = (async () => {
     const here = new URL(".", import.meta.url);
-    const [meta, homographs, homographModel, stressForms, stressVariants, espeak] = await Promise.all([
+    const [meta, homographs, homographModel, stressForms, stressVariants, capsWords, espeak] = await Promise.all([
       fetch(new URL(`tinyvanya-meta.json?v=${RELEASE}`, here)).then((r) => r.json()),
       fetch(new URL("homograph_defaults.json", here)).then((r) => r.json()),
       fetch(new URL(`homograph_model.json?v=${DATA}`, here)).then((r) => r.json()),
       fetch(new URL(`stress_forms.json?v=${DATA}`, here)).then((r) => r.json()),
       fetch(new URL(`stress_variants.json?v=${DATA}`, here)).then((r) => r.json()),
+      fetch(new URL(`caps_words.json?v=${DATA}`, here)).then((r) => r.json()),
       TinyVanyaEspeak({ locateFile: (f) => new URL("espeak/" + f, here).href }),
     ]);
-    return { meta, frontend: new Frontend(espeak, meta.pronunciations, homographs, homographModel, stressForms, stressVariants) };
+    return { meta, frontend: new Frontend(espeak, meta.pronunciations, homographs, homographModel, stressForms, stressVariants, capsWords) };
   })();
   return base;
 }
