@@ -410,6 +410,45 @@ function v2WordStress(raw, expected) {
 // text.py _stress_variants: stress options the table lacks (замка́, за́мке); set by the Frontend constructor.
 let STRESS_VARIANTS = {};
 
+// text.py _restress: moving a stress the user marked with "+" when the table has no such variant.
+const RESTRESS = {"а|A":"ʌ","а|A$":"a","а|A$|C":"a","а|A$|V":"a","а|A$|Ж":"a","а|A$|Ч":"ʌ","а|A|C":"ʌ","а|A|V":"ʌ","а|A|Ж":"ʌ","а|A|Ч":"ʌ","а|P":"ʌ","а|P1":"a","а|P1|#":"a","а|P1|C":"a","а|P1|V":"a","а|P1|Ж":"a","а|P1|Ч":"a","а|P|#":"a","а|P|C":"ʌ","а|P|V":"ʌ","а|P|Ж":"ʌ","а|P|Ч":"ʌ","а|S":"ɑ","а|S$":"ɑ","а|S$|C":"ɑ","а|S$|V":"ɑ","а|S$|Ж":"ɑ","а|S$|Ч":"ɑ","а|S|#":"ɑ","а|S|C":"ɑ","а|S|V":"ɑ","а|S|Ж":"ɑ","а|S|Ч":"ɑ","е|A":"i","е|A$":"ɪ","е|A$|C":"i","е|A$|V":"ɪ","е|A$|Ж":"y","е|A$|Ч":"i","е|A$|ь":"ɪ","е|A|C":"i","е|A|V":"i","е|A|Ж":"y","е|A|Ч":"i","е|A|ь":"i","е|P":"i","е|P1":"i","е|P1|#":"ɪ","е|P1|C":"i","е|P1|V":"i","е|P1|Ж":"y","е|P1|Ч":"i","е|P1|ь":"i","е|P|#":"ɪ","е|P|C":"i","е|P|V":"i","е|P|Ж":"y","е|P|Ч":"i","е|P|ь":"i","е|S":"e","е|S$":"e","е|S$|C":"e","е|S$|Ж":"ɛ","е|S$|Ч":"e","е|S$|ь":"e","е|S|#":"e","е|S|C":"e","е|S|V":"e","е|S|Ж":"ɛ","е|S|Ч":"e","е|S|ь":"e","и|A":"i","и|A$":"ɪ","и|A$|C":"ɪ","и|A$|V":"ɪ","и|A$|Ж":"y","и|A$|Ч":"ɪ","и|A$|ь":"ɪ","и|A|C":"i","и|A|V":"i","и|A|Ж":"y","и|A|Ч":"i","и|A|ь":"i","и|P":"i","и|P1":"i","и|P1|#":"ɪ","и|P1|C":"i","и|P1|V":"i","и|P1|Ж":"y","и|P1|Ч":"i","и|P|#":"ɪ","и|P|C":"i","и|P|V":"i","и|P|Ж":"y","и|P|Ч":"i","и|S":"i","и|S$":"ɪ","и|S$|C":"ɪ","и|S$|V":"ɪ","и|S$|Ж":"y","и|S$|Ч":"ɪ","и|S$|ь":"ɪ","и|S|#":"ɪ","и|S|C":"i","и|S|V":"i","и|S|Ж":"y","и|S|Ч":"i","и|S|ь":"i","о|A":"ʌ","о|A$":"ʌ","о|A$|C":"ʌ","о|A$|V":"ʌ","о|A$|ь":"ʌ","о|A|C":"ʌ","о|A|V":"ʌ","о|A|Ж":"ʌ","о|P":"ʌ","о|P1":"ʌ","о|P1|#":"ʌ","о|P1|C":"ʌ","о|P1|V":"ʌ","о|P1|Ж":"ʌ","о|P|#":"ʌ","о|P|C":"ʌ","о|P|V":"ʌ","о|P|Ж":"ʌ","о|P|Ч":"ʌ","о|S":"o","о|S$":"o","о|S$|C":"o","о|S$|Ж":"o","о|S$|Ч":"o","о|S|#":"o","о|S|C":"o","о|S|V":"o","о|S|Ж":"o","о|S|Ч":"o","о|S|ь":"ɵ","у|A":"u","у|A$":"u","у|A$|C":"u","у|A$|V":"u","у|A$|Ж":"u","у|A$|Ч":"u","у|A|C":"u","у|A|V":"u","у|A|Ж":"u","у|A|Ч":"u","у|P":"u","у|P1":"u","у|P1|#":"u","у|P1|C":"u","у|P1|V":"u","у|P1|Ж":"u","у|P1|Ч":"u","у|P|#":"u","у|P|C":"u","у|P|V":"u","у|P|Ж":"u","у|P|Ч":"u","у|S":"u","у|S$":"u","у|S$|C":"u","у|S$|Ж":"u","у|S$|Ч":"u","у|S|#":"u","у|S|C":"u","у|S|V":"u","у|S|Ж":"u","у|S|Ч":"u","ы|A":"y","ы|A$":"y","ы|A$|C":"y","ы|A$|Ж":"y","ы|A|C":"y","ы|A|Ж":"y","ы|P":"y","ы|P1":"y","ы|P1|C":"y","ы|P1|Ж":"y","ы|P|C":"y","ы|S":"y","ы|S$":"y","ы|S$|C":"y","ы|S$|Ж":"y","ы|S|C":"y","ы|S|Ж":"y","э|A":"ɛ","э|A$":"ɛ","э|A$|V":"ɛ","э|A|C":"ɛ","э|A|V":"ɛ","э|P":"ɛ","э|P1":"ɛ","э|P1|#":"ɛ","э|P1|C":"ɛ","э|P1|V":"ɛ","э|P|#":"ɛ","э|P|C":"ɛ","э|P|V":"ɛ","э|S":"ɛ","э|S$":"ɛ","э|S$|C":"ɛ","э|S$|V":"ɛ","э|S|#":"ɛ","э|S|C":"ɛ","э|S|V":"ɛ","ю|A":"ju","ю|A$":"ju","ю|A$|C":"u\"","ю|A$|V":"ju","ю|A$|ь":"ju","ю|A|C":"u\"","ю|A|V":"ju","ю|P":"u\"","ю|P1":"u\"","ю|P1|#":"ju","ю|P1|C":"u\"","ю|P1|V":"ju","ю|P1|Ж":"u\"","ю|P1|ь":"ju","ю|P|#":"ju","ю|P|C":"u\"","ю|P|V":"ju","ю|S":"u\"","ю|S$":"u\"","ю|S$|C":"u\"","ю|S$|V":"ju","ю|S$|ь":"ju","ю|S|#":"ju","ю|S|C":"u\"","ю|S|V":"ju","ю|S|Ж":"u\"","ю|S|ь":"ju","я|A":"ja","я|A$":"ʌ","я|A$|C":"ʌ","я|A$|V":"ja","я|A$|Ч":"ʌ","я|A$|ь":"ja","я|A|C":"ʌ","я|A|V":"ja","я|A|ь":"ja","я|P":"ʌ","я|P1":"a","я|P1|#":"ja","я|P1|C":"a","я|P1|V":"ja","я|P1|ь":"ja","я|P|#":"ja","я|P|C":"ʌ","я|S":"ɑ","я|S$":"ɑ","я|S$|C":"ɑ","я|S$|V":"ja","я|S$|ь":"ja","я|S|#":"ja","я|S|C":"ɑ","я|S|V":"ja","я|S|ь":"ja","ё|P":"ʌ","ё|P1":"ʌ","ё|P1|C":"ʌ","ё|P|C":"ʌ","ё|S":"ɵ","ё|S$":"ɵ","ё|S$|V":"ɵ","ё|S$|ь":"ɵ","ё|S|#":"ɵ","ё|S|C":"ɵ","ё|S|V":"ɵ","ё|S|Ж":"o","ё|S|Ч":"ɵ","ё|S|ь":"ɵ"};
+const RU_LETTER_VOWELS = "аеёиоуыэюя";
+
+function restressKeys(spelling, stress) {
+  const keys = [];
+  let k = 0;
+  for (let j = 0; j < spelling.length; j++) {
+    const char = spelling[j];
+    if (!RU_LETTER_VOWELS.includes(char)) continue;
+    const place = (k === stress ? "S" : k === stress - 1 ? "P1" : k < stress ? "P" : "A") + (j === spelling.length - 1 ? "$" : "");
+    const before = j ? spelling[j - 1] : null;
+    const kind = before === null ? "#" : RU_LETTER_VOWELS.includes(before) ? "V" : "ьъ".includes(before) ? "ь" :
+      "жшц".includes(before) ? "Ж" : "чщй".includes(before) ? "Ч" : "C";
+    keys.push([`${char}|${place}|${kind}`, `${char}|${place}`]);
+    k++;
+  }
+  return keys;
+}
+
+function restress(spelling, raw, current, desired) {
+  const units = raw.split(SEPARATOR);
+  const slots = [];
+  units.forEach((unit, i) => { if (VOWEL_SET.has(unit.replace(/^[ˈˌ]+/, ""))) slots.push(i); });
+  const old = restressKeys(spelling, Number(current) - 1), next = restressKeys(spelling, Number(desired) - 1);
+  if (slots.length !== next.length) return null;
+  const guess = (key) => RESTRESS[key[0]] || RESTRESS[key[1]];
+  slots.forEach((i, n) => {
+    const was = old[n][0], key = next[n];
+    let phone = units[i].replace(/^[ˈˌ]+/, "");
+    const secondary = units[i].startsWith("ˌ");
+    const touched = was.includes("|S") || key[0].includes("|S");
+    if (was !== key[0] && phone !== "ja" && phone !== "ju" && (touched || phone === guess([was, was.slice(0, was.lastIndexOf("|"))])))
+      phone = guess(key) || phone;
+    units[i] = (key[0].includes("|S") ? "ˈ" : secondary ? "ˌ" : "") + phone;
+  });
+  return units.join(SEPARATOR);
+}
+
 function v2Pronunciation(spelling, marks, raw, table, requireStress = false) {
   if (marks.length > 1) throw new UnsupportedAccent(`несколько основных ударений: ${spelling}`);
   let desired = marks.length ? String(marks[0]) : (table.defaults[spelling] ?? null);
@@ -430,6 +469,10 @@ function v2Pronunciation(spelling, marks, raw, table, requireStress = false) {
       const first = wordPhones(units[i]).next().value;
       if (first && (first[1] || []).some((p) => VOWEL_SET.has(p))) { units[i] = "ˈ" + units[i]; return units.join(SEPARATOR); }
     }
+  }
+  if ((marks.length || requireStress) && vowels === expected && current !== null) {
+    const moved = restress(spelling, raw, current, desired);
+    if (moved !== null) return moved;
   }
   if (marks.length || requireStress) throw new UnsupportedAccent(`нет проверенного произношения ${spelling} с ударением на гласной ${desired}`);
   return raw;
