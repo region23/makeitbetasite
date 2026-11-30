@@ -24,8 +24,8 @@
 .tv-hero__copy { grid-area: copy; align-self: start; display: grid; gap: 18px }
 .tv-hero__copy p { font-size: 1.12rem }
 .tv-hero__copy .tv-hero__links { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 1rem }
-.tv-hero__btn { background: var(--accent); color: #fff; font-weight: 600; padding: 11px 24px; border-radius: 999px; text-decoration: none }
-.tv-hero__hf { color: var(--accent); font-weight: 600; padding: 10px 20px; border: 1.5px solid var(--accent); border-radius: 999px; text-decoration: none }
+.tv-hero__copy a.tv-hero__btn { background: var(--accent); color: #fff; font-weight: 600; padding: 11px 24px; border-radius: 999px; text-decoration: none }
+.tv-hero__copy a.tv-hero__hf { color: var(--accent); font-weight: 600; padding: 10px 20px; border: 1.5px solid var(--accent); border-radius: 999px; text-decoration: none }
 .tv-hero__btn:hover, .tv-hero__hf:hover { opacity: 0.85 }
 
 /* demo */
