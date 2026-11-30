@@ -8,7 +8,7 @@ import { Frontend, NothingToPronounce, UnsupportedAccent, utterances } from "./t
 import { Speech } from "./tinyvanya-speech.mjs?v=20261129-v049";
 import { loadEnglish } from "./tinyvanya-english.mjs?v=20261129-v049";
 
-const RELEASE = "v0.4.2";
+const RELEASE = "v0.4.7";
 const MODEL_BASE = `https://huggingface.co/region23/tiny-vanya/resolve/${RELEASE}/`;
 const CACHE = `tiny-vanya-${RELEASE}`;
 const DATA = "20261129-v049";   // version of the front-end data files (homograph model, stress forms)

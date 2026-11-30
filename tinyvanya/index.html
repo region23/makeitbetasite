@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/tinyvanya/tinyvanya.css?v=20261129-v049b">
+  <link rel="stylesheet" href="/tinyvanya/tinyvanya.css?v=20261130-v047">
   <script>(function(){var stored=localStorage.getItem('theme');var dark=stored?stored==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',dark?'dark':'light');})();</script>
 <link rel="stylesheet" href="/site-shell/site-shell.css">
 </head>
@@ -43,8 +43,9 @@
       <img class="tv-hero__art" src="assets/vanechka.webp" alt="Ванечка в косоворотке рядом со звуковой волной"
         width="1536" height="1024" fetchpriority="high">
       <div class="tv-hero__copy">
-        <p>Маленькая модель, которая читает русский текст вслух прямо на вашем устройстве: в браузере, на ноутбуке, на сервере без видеокарты, на iPhone. Два голоса, интернет нужен только для первой загрузки.</p>
-        <p class="tv-muted">Попробуйте ниже: модель скачается один раз и дальше работает у вас, без сервера.</p>
+        <p>Маленькая модель, которая читает текст вслух прямо на вашем устройстве. Два голоса, русский и английский, без облака.</p>
+        <p class="tv-muted">Попробуйте ниже: модель скачается один раз и дальше работает у вас.</p>
+        <p class="tv-hero__links"><a class="tv-hero__btn" href="#try">Попробовать</a><a class="tv-hero__hf" href="https://huggingface.co/region23/tiny-vanya" target="_blank" rel="noopener noreferrer">Модель на Hugging Face →</a></p>
       </div>
     </section>
 
@@ -82,11 +83,11 @@
     </section>
 
     <section class="tv-figures" aria-label="Коротко о модели">
-      <div><b>36 млн</b><span>параметров: акустика 28,5 млн и вокодер 7,7 млн</span></div>
-      <div><b>×77</b><span>быстрее реального времени на 4 ядрах процессора</span></div>
-      <div><b>×93</b><span>на Mac через Core ML, звук на Neural Engine</span></div>
-      <div><b>0,21 %</b><span>ошибок в буквах по Whisper на 60 новых фразах</span></div>
-      <div><b>24 кГц</b><span>моно, до 32 секунд за один вызов модели</span></div>
+      <div><b>36 млн</b><span>параметров — почти в 50 раз меньше модели-учителя</span></div>
+      <div><b>×77</b><span>быстрее реального времени на обычном процессоре</span></div>
+      <div><b>×93</b><span>на Mac через Core ML и Neural Engine</span></div>
+      <div><b>44 МБ</b><span>скачивает браузер для одного голоса</span></div>
+      <div><b>2 языка</b><span>русский и английский, в том числе вперемешку</span></div>
     </section>
 
     <section class="tv-section" id="samples" aria-labelledby="samples-title">
@@ -109,35 +110,31 @@
 
     <section class="tv-section" id="markup" aria-labelledby="markup-title">
       <header><span class="tv-label">Разметка текста</span><h2 id="markup-title">Как подсказать ударение и интонацию</h2>
-        <p class="tv-muted">Обычный текст модель читает сама. Если слово прочитано не так, это можно поправить прямо в тексте.</p></header>
+        <p class="tv-muted">Обычный текст модель читает сама. Если что-то прозвучало не так, поправьте прямо в тексте.</p></header>
       <div class="tv-grid3">
-        <div class="tv-card"><h3>Ударение</h3><p>Поставьте «+» перед ударной гласной. Так же работает знак ударения после гласной. Многие омографы модель различает по смыслу сама: «со сторон+ы», но «ст+ороны договорились».</p><code>з+амок · зам+ок · дорог+ой друг</code></div>
-        <div class="tv-card"><h3>Буква ё</h3><p>Пишите «ё», где она есть. Модель восстановит её в «о всём», «обо всём» и словах, которые знает только с «ё».</p><code>Всё готово · Он рассказал обо всём</code></div>
-        <div class="tv-card"><h3>Интонация</h3><p>Её задаёт пунктуация: «?» поднимает тон в конце вопроса, «!» даёт восклицание, запятая, «—», «:» и «…» — паузы. Если вопрос прозвучит как утверждение, модель сама это заметит и поднимет тон.</p><code>Ты придёшь? · Нет — я занят!</code></div>
-        <div class="tv-card"><h3>Главное слово вопроса</h3><p>Поставьте «^» перед словом, о котором спрашиваете. Модель поднимет на нём тон, если подъём слишком слабый.</p><code>Ты купил ^хлеб? · ^Ты купил хлеб?</code></div>
-        <div class="tv-card"><h3>Числа и даты</h3><p>Время, суммы, даты и годы раскрываются в слова сами, с нужным падежом: «3 мая» — «третьего мая», «в 2026 году», «с 5 до 7» — «с пяти до семи». Сложные случаи можно написать словами.</p><code>3 мая · в 2026 году · с 5 до 7 · в 15:30</code></div>
-        <div class="tv-card"><h3>Английские слова</h3><p>Пишите их латиницей. Сокращения в русской фразе читаются русскими названиями букв (а такие, как ATLAS или UNIX, — словом), римские числа — числами. При первой фразе с латиницей браузер один раз загрузит английское произношение, около 15 МБ.</p><code>API — «эй пи ай» · XIX век</code></div>
-        <div class="tv-card"><h3>Темп и высота</h3><p>В демо есть темп. В коде ещё высота голоса <span class="mono">pitch_shift</span> (0,058 — около полутона) и размах интонации <span class="mono">pitch_range</span>.</p><code>--speed 1.1</code></div>
-        <div class="tv-card"><h3>Длинный текст</h3><p>Текст любой длины читается по предложениям, звук склеивается. Слишком длинная фраза делится по запятым.</p><code>--text-file book.txt</code></div>
+        <div class="tv-card"><h3>Ударение</h3><p>Поставьте «+» перед ударной гласной. Частые омографы модель различает по смыслу сама.</p><code>з+амок · зам+ок · дорог+ой друг</code></div>
+        <div class="tv-card"><h3>Буква ё</h3><p>Пишите «ё», где она есть, — так надёжнее.</p><code>Всё готово · Он рассказал обо всём</code></div>
+        <div class="tv-card"><h3>Интонация</h3><p>Её задаёт пунктуация: вопрос, восклицание, паузы на запятой, тире и многоточии.</p><code>Ты придёшь? · Нет — я занят!</code></div>
+        <div class="tv-card"><h3>Главное слово вопроса</h3><p>Поставьте «^» перед словом, о котором спрашиваете, — тон поднимется на нём.</p><code>Ты купил ^хлеб? · ^Ты купил хлеб?</code></div>
+        <div class="tv-card"><h3>Числа и даты</h3><p>Время, суммы и даты читаются словами и в нужном падеже.</p><code>3 мая · в 2026 году · с 5 до 7 · в 15:30</code></div>
+        <div class="tv-card"><h3>Английские слова</h3><p>Пишите латиницей. Сокращения в русской фразе читаются по буквам по-русски.</p><code>Windows · iPhone · API — «эй пи ай»</code></div>
       </div>
     </section>
 
     <section class="tv-section" id="how" aria-labelledby="how-title">
-      <header><span class="tv-label">Как сделано</span><h2 id="how-title">Почему мы отошли от рецепта tiny‑voca</h2>
-        <p class="tv-muted">Мы начали с рецепта <a href="https://github.com/n4ze3m/tiny-voca" target="_blank" rel="noopener noreferrer">tiny‑voca</a>: крошечная модель сама собирает звук из импульсов и шума, примерно как голосовые связки и рот. На русском такой голос звучал роботизированно, а в мужском был слышен дребезг. Чтобы от него избавиться, мы изменили схему.</p></header>
-      <div class="tv-grid4">
-        <div class="tv-card"><h3>Учитель</h3><p>Большая модель Qwen3‑TTS прочитала около 31 500 фраз каждым голосом. После проверки через Whisper осталось 72 часа речи. Для v0.3 добавили 3 237 клипов с вопросами «да/нет», для v0.4 — 11 504 клипа с английскими фразами и английскими словами в русских. Ударения расставил RUAccent, спорные слова мы вычитали вручную.</p></div>
-        <div class="tv-card"><h3>Два шага вместо одного</h3><p>Модель рисует спектрограмму — картинку звука по частотам, а отдельный нейровокодер превращает её в звук. Модель выросла с 4,5 до 36 миллионов параметров.</p></div>
-        <div class="tv-card"><h3>Причина дребезга</h3><p>Гармоники голоса на спектрограмме выглядят как ровные полосы. Ниже 2 кГц модель ставила их не туда: при обучении она видела не ту высоту тона, что в записи, размывала полосы, а потом дорисовывала их наугад.</p></div>
-        <div class="tv-card"><h3>Исправление</h3><p>Теперь при обучении модель видит настоящую высоту тона и получает подсказку, где для неё должны лежать гармоники. Отдельный критик следит за низкими частотами. Полосы встали на место, дребезг ушёл.</p></div>
+      <header><span class="tv-label">Как сделано</span><h2 id="how-title">Маленький ученик большого учителя</h2></header>
+      <div class="tv-grid3">
+        <div class="tv-card"><h3>Учитель</h3><p>Большая модель Qwen3‑TTS начитала почти 90 часов речи двумя голосами. Малёк Ванёк учился ей подражать — с нуля, без чужих готовых весов.</p></div>
+        <div class="tv-card"><h3>Два шага</h3><p>Сначала модель рисует спектрограмму — картинку звука, — потом вокодер превращает её в звук. Так голос звучит живее, чем в исходном рецепте <a href="https://github.com/n4ze3m/tiny-voca" target="_blank" rel="noopener noreferrer">tiny‑voca</a>.</p></div>
+        <div class="tv-card"><h3>Без дребезга</h3><p>Первые версии звучали роботизированно. Помогло то, что при обучении модель стала видеть настоящую высоту тона и знать, где должны лежать гармоники голоса.</p></div>
       </div>
     </section>
 
     <section class="tv-section" id="run" aria-labelledby="run-title">
       <header><span class="tv-label">Запуск</span><h2 id="run-title">Модель в своём проекте</h2>
-        <p class="tv-muted">Веса, инструкция, Core ML для iPhone и пакет для Python — в <a href="https://huggingface.co/region23/tiny-vanya" target="_blank" rel="noopener noreferrer">репозитории на Hugging Face</a>.</p></header>
+        <p class="tv-muted">Веса, инструкция, Core ML для iPhone и пакет для Python лежат в <a href="https://huggingface.co/region23/tiny-vanya" target="_blank" rel="noopener noreferrer">репозитории на Hugging Face</a>.</p></header>
 <pre><code>pip install "tiny-vanya[onnx] @ https://huggingface.co/region23/tiny-vanya/resolve/v0.4.7/code/tiny_vanya-0.4.7-py3-none-any.whl"
-hf download region23/tiny-vanya --revision v0.4 --include "onnx/*" --local-dir tiny-vanya
+hf download region23/tiny-vanya --revision v0.4.7 --include "onnx/*" --local-dir tiny-vanya
 python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
   --text "Здравствуйте! Встречу перенесли на 15:30." --output hello.wav</code></pre>
     </section>
@@ -145,16 +142,15 @@ python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
     <section class="tv-notes">
       <div class="tv-section"><header><span class="tv-label">Ограничения</span><h2>Что пока не умеет</h2></header>
         <ul>
-          <li>Только два фиксированных голоса, клонирования голоса нет.</li>
-          <li>Слово, на котором поднимается тон в вопросе, модель выбирает сама; поправить можно знаком «^».</li>
-          <li>Редкие слова вне словарей получают ударение от eSpeak NG. Омографы по смыслу различаются для 312 слов, остальные читаются в самом частом варианте.</li>
-          <li>Английский — только американский. Английские слова в русских фразах звучат понятнее, чем в v0.3, но пока не так чисто, как у учителя.</li>
+          <li>Только два готовых голоса, клонировать голос нельзя.</li>
+          <li>В редких словах может ошибиться с ударением — поправьте знаком «+».</li>
+          <li>Английские слова в русской речи звучат понятно, но не идеально чисто.</li>
         </ul></div>
       <div class="tv-section"><header><span class="tv-label">Лицензия</span><h2>Можно в продукт</h2></header>
         <ul>
           <li>Код — Apache‑2.0, основан на <a href="https://github.com/n4ze3m/tiny-voca" target="_blank" rel="noopener noreferrer">tiny‑voca</a>.</li>
-          <li>Веса и словарь ударений — OpenRAIL корпуса <a href="https://huggingface.co/datasets/langswap/dialogs-ru-emotional-conversations" target="_blank" rel="noopener noreferrer">Dialogs</a>: коммерческое использование разрешено с ограничениями по назначению.</li>
-          <li>Не используйте голоса, чтобы выдавать синтетическую речь за слова реальных людей.</li>
+          <li>Веса — OpenRAIL корпуса <a href="https://huggingface.co/datasets/langswap/dialogs-ru-emotional-conversations" target="_blank" rel="noopener noreferrer">Dialogs</a>: коммерческое использование разрешено с ограничениями по назначению.</li>
+          <li>Не выдавайте синтетическую речь за слова реальных людей.</li>
         </ul></div>
     </section>
   </main>
@@ -169,7 +165,7 @@ python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
 </footer>
 <!-- site-footer:end -->
   <script src="/script.js"></script>
-  <script type="module" src="/tinyvanya/tinyvanya.js?v=20261129-v049"></script>
+  <script type="module" src="/tinyvanya/tinyvanya.js?v=20261130-v047"></script>
 <script src="/site-shell/site-shell.js" defer></script>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
