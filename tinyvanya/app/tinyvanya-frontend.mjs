@@ -330,6 +330,26 @@ export function* chunks(text) {
   if (rest) yield [false, rest];
 }
 
+// text.py _soft_nl: eSpeak NG ru writes н/л hard before a consonant and at word end even after ь (день -> dʲen);
+// restore nʲ/ɭʲ where the spelling has нь/ль and every н (л) kept its phone. Synthesis only.
+const SOFT_NL = [["н", "n", "nʲ"], ["л", "ɭ", "ɭʲ"]];
+export function softNl(spelling, raw) {
+  if (!spelling.includes("ь") || raw.trim().split(/\s+/u).length !== 1) return raw;
+  const units = raw.split(SEPARATOR), letters = spelling.toLowerCase(), bare = (u) => u.replace(/^[ˈˌ]+/u, "");
+  for (const [letter, hard, soft] of SOFT_NL) {
+    const where = [...letters].map((ch, i) => (ch === letter ? i : -1)).filter((i) => i >= 0);
+    const phones = units.map((u, k) => ([hard, soft].includes(bare(u)) ? k : -1)).filter((k) => k >= 0);
+    if (where.length !== phones.length) continue;
+    where.forEach((i, j) => {
+      const k = phones[j];
+      if (letters[i + 1] === "ь" && bare(units[k]) === hard) units[k] = units[k].slice(0, units[k].length - hard.length) + soft;
+    });
+  }
+  return units.join(SEPARATOR);
+}
+const STOIT = /(?<![а-яё+\u0301-])(стоит)(?=\s+(?:ли|того|денег|дорого|дешево|дёшево|копеек|рубл[ейяь]+|доллар[а-яё]*|евро|тысяч[а-яё]*|миллион[а-яё]*|(?:[а-яё]+\s+){0,2}(?!(?:пять|шесть|девять|десять|[а-яё]+дцать)(?![а-яё]))[а-яё]+(?:ть|ти|чь)(?:ся|сь)?)(?![а-яё]))/giu;
+const STOIT_PRICE = /(?<![а-яё])(сколько\s+(?:[а-яё]+\s+)?)(стоит)(?![а-яё+\u0301])/giu;
+
 function* wordPhones(rawWord) {
   for (const unit of rawWord.split(SEPARATOR)) {
     let level = 0;
@@ -486,6 +506,8 @@ export class Frontend {
   known(spelling) { return spelling in this.table.defaults || spelling in this.table.variants; }
 
   inferenceHints(text) {
+    // text.py _STOIT / _STOIT_PRICE: сто́ит before an infinitive, a price, «ли»/«того», and after «сколько».
+    text = text.replace(STOIT, (m, w) => w.slice(0, 2) + "+" + w.slice(2)).replace(STOIT_PRICE, (m, a, w) => a + w.slice(0, 2) + "+" + w.slice(2));
     const CONTEXT = /[а-яё]+/gu, strip = (t) => t.toLowerCase().replace(/[+\u0301^]/gu, "");
     const context = strip(text).match(CONTEXT) || [];
     return text.replace(V2_WORD(), (word, index) => {
@@ -645,7 +667,7 @@ export class Frontend {
       let contextual = rawSegments[segment++].split(/\s+/u).filter(Boolean);
       if (contextual.length !== words.length) contextual = words.map((w) => rawFor(v2Parse(w)[0]));
       words.forEach((word, k) => {
-        const raw = v2Compound(word, contextual[k], table, rawFor, this.stressForms);
+        const raw = softNl(v2Parse(word)[0], v2Compound(word, contextual[k], table, rawFor, this.stressForms));
         let start = symbols.length;
         for (const rawWord of raw.split(/\s+/u).filter(Boolean)) {
           const last = symbols[symbols.length - 1];

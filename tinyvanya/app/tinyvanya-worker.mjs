@@ -4,11 +4,11 @@
 //               {type: "error", id, message}
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.29.0/dist/ort.wasm.min.mjs";
 import TinyVanyaEspeak from "./espeak/tv-espeak.mjs";
-import { Frontend, NothingToPronounce, UnsupportedAccent, utterances } from "./tinyvanya-frontend.mjs?v=20261129-v049";
-import { Speech } from "./tinyvanya-speech.mjs?v=20261129-v049";
-import { loadEnglish } from "./tinyvanya-english.mjs?v=20261129-v049";
+import { Frontend, NothingToPronounce, UnsupportedAccent, utterances } from "./tinyvanya-frontend.mjs?v=20261130-v048";
+import { Speech } from "./tinyvanya-speech.mjs?v=20261130-v048";
+import { loadEnglish } from "./tinyvanya-english.mjs?v=20261130-v048";
 
-const RELEASE = "v0.4.7";
+const RELEASE = "v0.4.8";
 const MODEL_BASE = `https://huggingface.co/region23/tiny-vanya/resolve/${RELEASE}/`;
 const CACHE = `tiny-vanya-${RELEASE}`;
 const DATA = "20261129-v049";   // version of the front-end data files (homograph model, stress forms)
