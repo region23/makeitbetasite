@@ -523,8 +523,9 @@ function v2Compound(word, raw, table, rawFor, forms = {}) {
 export class Frontend {
   /** espeak: the module from tv-espeak.mjs; pronunciations: the "pronunciations" object of the model JSON;
    *  homographs: homograph_defaults.json ({word: {default}}); homographModel: homograph_model.json. */
-  constructor(espeak, pronunciations, homographs, homographModel = {}, stressForms = {}, stressVariants = {}, capsWords = []) {
+  constructor(espeak, pronunciations, homographs, homographModel = {}, stressForms = {}, stressVariants = {}, capsWords = [], yoWords = []) {
     STRESS_VARIANTS = stressVariants;
+    this.yoWords = new Map(yoWords.map((w) => [w.replaceAll("ё", "е"), w]));   // yo_words.json (text.py _yo_words)
     CAPS_WORDS = new Set(capsWords);
     this.stressForms = stressForms;         // stress_forms.json: word forms outside the table (text.py _stress_forms)
     this.homographModel = homographModel;   // homograph_model.json: per-word stress in context (text.py _context_stress)
@@ -560,12 +561,21 @@ export class Frontend {
         return word.slice(0, 2) + (word[2] === "Е" ? "Ё" : "ё") + word.slice(3);
       }
       if (spelling.includes("е") && !this.known(spelling)) {
+        const upper = (i) => word[i] === word[i].toUpperCase() && word[i] !== word[i].toLowerCase();
+        let restored = false;
         for (let i = 0; i < spelling.length; i++) {
           if (spelling[i] === "е" && this.known(spelling.slice(0, i) + "ё" + spelling.slice(i + 1))) {
-            word = word.slice(0, i) + (word[i] === word[i].toUpperCase() && word[i] !== word[i].toLowerCase() ? "Ё" : "ё") + word.slice(i + 1);
+            word = word.slice(0, i) + (upper(i) ? "Ё" : "ё") + word.slice(i + 1);
             spelling = word.toLowerCase();
+            restored = true;
             break;
           }
+        }
+        const dotted = restored ? undefined : this.yoWords.get(spelling);   // ёлку, мёд: words that exist only with ё
+        if (dotted !== undefined) {
+          const i = dotted.indexOf("ё");
+          word = word.slice(0, i) + (upper(i) ? "Ё" : "ё") + word.slice(i + 1);
+          spelling = dotted;
         }
       }
       let vowel;

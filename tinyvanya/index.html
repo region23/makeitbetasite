@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/tinyvanya/tinyvanya.css?v=20261201-v0410">
+  <link rel="stylesheet" href="/tinyvanya/tinyvanya.css?v=20261201-v0411">
   <script>(function(){var stored=localStorage.getItem('theme');var dark=stored?stored==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',dark?'dark':'light');})();</script>
 <link rel="stylesheet" href="/site-shell/site-shell.css">
 </head>
@@ -94,17 +94,17 @@
       <header><span class="tv-label">Примеры</span><h2 id="samples-title">Одни и те же фразы двумя голосами</h2></header>
       <div class="tv-takes">
         <div class="tv-take"><q>Здравствуйте! Это Малёк Ванёк, маленькая модель синтеза русской речи, которая работает прямо в браузере.</q>
-          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-greeting.wav?v=20261128-v04">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-greeting.wav?v=20261128-v04">Жен.</button></div></div>
+          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-greeting.wav?v=20261201-v0411">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-greeting.wav?v=20261201-v0411">Жен.</button></div></div>
         <div class="tv-take"><q>Встречу перенесли на 15:30, четырнадцатого марта, так что у нас осталось около сорока пяти минут.</q>
-          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-numbers.wav?v=20261128-v04">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-numbers.wav?v=20261128-v04">Жен.</button></div></div>
+          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-numbers.wav?v=20261201-v0411">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-numbers.wav?v=20261201-v0411">Жен.</button></div></div>
         <div class="tv-take"><q>Ты правда думал, что я забуду про твой день рождения?</q>
-          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-question.wav?v=20261128-v04">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-question.wav?v=20261128-v04">Жен.</button></div></div>
+          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-question.wav?v=20261201-v0411">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-question.wav?v=20261201-v0411">Жен.</button></div></div>
         <div class="tv-take"><q>Осенью в парке особенно тихо: листья медленно падают на дорожки, а воздух пахнет дождём и дымом.</q>
-          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-story.wav?v=20261128-v04">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-story.wav?v=20261128-v04">Жен.</button></div></div>
+          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-story.wav?v=20261201-v0411">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-story.wav?v=20261201-v0411">Жен.</button></div></div>
         <div class="tv-take"><q>Мы обновили API, и теперь приложение работает в Windows и на iPhone.</q>
-          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-mixed.wav?v=20261128-v04">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-mixed.wav?v=20261128-v04">Жен.</button></div></div>
+          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-mixed.wav?v=20261201-v0411">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-mixed.wav?v=20261201-v0411">Жен.</button></div></div>
         <div class="tv-take"><q lang="en">Hello! I can read English too: this small speech model runs right on your device.</q>
-          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-english.wav?v=20261128-v04">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-english.wav?v=20261128-v04">Жен.</button></div></div>
+          <div class="tv-pair"><button class="tv-chip" type="button" data-src="samples/m1-english.wav?v=20261201-v0411">Муж.</button><button class="tv-chip" type="button" data-src="samples/f1-english.wav?v=20261201-v0411">Жен.</button></div></div>
       </div>
     </section>
 
@@ -133,8 +133,8 @@
     <section class="tv-section" id="run" aria-labelledby="run-title">
       <header><span class="tv-label">Запуск</span><h2 id="run-title">Модель в своём проекте</h2>
         <p class="tv-muted">Веса, инструкция, Core ML для iPhone и пакет для Python лежат в <a href="https://huggingface.co/region23/tiny-vanya" target="_blank" rel="noopener noreferrer">репозитории на Hugging Face</a>.</p></header>
-<pre><code>pip install "tiny-vanya[onnx] @ https://huggingface.co/region23/tiny-vanya/resolve/v0.4.10/code/tiny_vanya-0.4.10-py3-none-any.whl"
-hf download region23/tiny-vanya --revision v0.4.10 --include "onnx/*" --local-dir tiny-vanya
+<pre><code>pip install "tiny-vanya[onnx] @ https://huggingface.co/region23/tiny-vanya/resolve/v0.4.11/code/tiny_vanya-0.4.11-py3-none-any.whl"
+hf download region23/tiny-vanya --revision v0.4.11 --include "onnx/*" --local-dir tiny-vanya
 python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
   --text "Здравствуйте! Встречу перенесли на 15:30." --output hello.wav</code></pre>
     </section>
@@ -165,7 +165,7 @@ python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
 </footer>
 <!-- site-footer:end -->
   <script src="/script.js"></script>
-  <script type="module" src="/tinyvanya/tinyvanya.js?v=20261201-v0410"></script>
+  <script type="module" src="/tinyvanya/tinyvanya.js?v=20261201-v0411"></script>
 <script src="/site-shell/site-shell.js" defer></script>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
