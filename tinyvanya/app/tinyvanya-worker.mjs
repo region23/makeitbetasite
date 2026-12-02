@@ -3,7 +3,7 @@
 // Messages out: {type: "progress", voice, loaded, total} · {type: "ready", voice} · {type: "audio", id, audio, seconds, took}
 //               {type: "error", id, message}
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.29.0/dist/ort.wasm.min.mjs";
-import TinyVanyaEspeak from "./espeak/tv-espeak.mjs";
+import TinyVanyaEspeak from "./espeak/tv-espeak.mjs?v=20261202-espeak";
 import { Frontend, NothingToPronounce, UnsupportedAccent, utterances } from "./tinyvanya-frontend.mjs?v=20261201-v0411";
 import { Speech } from "./tinyvanya-speech.mjs?v=20261201-v0411";
 import { loadEnglish } from "./tinyvanya-english.mjs?v=20261201-v0411";
@@ -34,7 +34,7 @@ async function loadBase() {
       fetch(new URL(`stress_variants.json?v=${DATA}`, here)).then((r) => r.json()),
       fetch(new URL(`caps_words.json?v=${DATA}`, here)).then((r) => r.json()),
       fetch(new URL(`yo_words.json?v=${DATA}`, here)).then((r) => r.json()),
-      TinyVanyaEspeak({ locateFile: (f) => new URL("espeak/" + f, here).href }),
+      TinyVanyaEspeak({ locateFile: (f) => new URL("espeak/" + f + "?v=20261202-espeak", here).href }),
     ]);
     return { meta, frontend: new Frontend(espeak, meta.pronunciations, homographs, homographModel, stressForms, stressVariants, capsWords, yoWords) };
   })();

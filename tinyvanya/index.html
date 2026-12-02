@@ -150,6 +150,7 @@ python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
         <ul>
           <li>Код — Apache‑2.0, основан на <a href="https://github.com/n4ze3m/tiny-voca" target="_blank" rel="noopener noreferrer">tiny‑voca</a>.</li>
           <li>Веса — OpenRAIL корпуса <a href="https://huggingface.co/datasets/langswap/dialogs-ru-emotional-conversations" target="_blank" rel="noopener noreferrer">Dialogs</a>: коммерческое использование разрешено с ограничениями по назначению.</li>
+          <li>Разбор текста в этом демо делает <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener noreferrer">eSpeak NG</a> (GPL‑3.0), собранный в WebAssembly: <a href="app/espeak/source/README.md" target="_blank" rel="noopener">исходники и сборка</a>.</li>
           <li>Не выдавайте синтетическую речь за слова реальных людей.</li>
         </ul></div>
     </section>
@@ -165,7 +166,7 @@ python -m tiny_vanya.onnx_infer --model tiny-vanya/onnx/m1.onnx --voice M1 \
 </footer>
 <!-- site-footer:end -->
   <script src="/script.js"></script>
-  <script type="module" src="/tinyvanya/tinyvanya.js?v=20261201-v0411"></script>
+  <script type="module" src="/tinyvanya/tinyvanya.js?v=20261202-espeak"></script>
 <script src="/site-shell/site-shell.js" defer></script>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
