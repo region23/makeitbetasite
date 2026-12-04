@@ -66,7 +66,9 @@ async function speak() {
   player.src = url; download.href = url; out.hidden = false;
   $("tv-phones").textContent = result.phonemes || "";
   player.play().catch(() => {});
-  say(`${result.seconds.toFixed(1).replace(".", ",")} с речи за ${result.took.toFixed(2).replace(".", ",")} с прямо в вашем браузере.`);
+  const done = `${result.seconds.toFixed(1).replace(".", ",")} с речи за ${result.took.toFixed(2).replace(".", ",")} с прямо в вашем браузере.`;
+  const missed = (result.unresolved || []).map((w) => `«${w}»`).join(", ");
+  say(missed ? `${done} Ударение по знаку «+» не получилось поставить: ${missed} — прочитано как обычно.` : done);
 }
 
 go.addEventListener("click", speak);

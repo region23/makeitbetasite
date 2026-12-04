@@ -4,14 +4,14 @@
 //               {type: "error", id, message}
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.29.0/dist/ort.wasm.min.mjs";
 import TinyVanyaEspeak from "./espeak/tv-espeak.mjs?v=20261202-espeak";
-import { Frontend, NothingToPronounce, UnsupportedAccent, utterances } from "./tinyvanya-frontend.mjs?v=20261201-v0411";
-import { Speech } from "./tinyvanya-speech.mjs?v=20261201-v0411";
-import { loadEnglish } from "./tinyvanya-english.mjs?v=20261201-v0411";
+import { Frontend, NothingToPronounce, UnsupportedAccent, utterances, takeUnresolvedAccents } from "./tinyvanya-frontend.mjs?v=20261204-v0412";
+import { DEFAULT_SPEED, Speech } from "./tinyvanya-speech.mjs?v=20261204-v0412";
+import { loadEnglish } from "./tinyvanya-english.mjs?v=20261204-v0412";
 
-const RELEASE = "v0.4.11";
+const RELEASE = "v0.4.12";
 const MODEL_BASE = `https://huggingface.co/region23/tiny-vanya/resolve/${RELEASE}/`;
 const CACHE = `tiny-vanya-${RELEASE}`;
-const DATA = "20261201-v0411";   // version of the front-end data files (homograph model, stress forms)
+const DATA = "20261204-v0412";   // version of the front-end data files (homograph model, stress forms)
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.29.0/dist/";
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
 
@@ -113,11 +113,13 @@ self.onmessage = async ({ data }) => {
       const speech = await speechFor(data.voice);
       if (/[A-Za-z]/.test(data.text)) await englishFor(await loadBase());
       const t0 = performance.now();
-      const audio = await speech.speak(data.text, data.voice, data.speed ?? 1);
+      takeUnresolvedAccents();
+      const audio = await speech.speak(data.text, data.voice, data.speed ?? DEFAULT_SPEED);
+      const unresolved = [...new Set(takeUnresolvedAccents())];
       const took = (performance.now() - t0) / 1000;
       let phonemes = "";
       try { phonemes = phonemesOf((await loadBase()).frontend, data.text); } catch { /* display only */ }
-      postMessage({ type: "audio", id, audio, phonemes, seconds: audio.length / 24000, took }, [audio.buffer]);
+      postMessage({ type: "audio", id, audio, phonemes, unresolved, seconds: audio.length / 24000, took }, [audio.buffer]);
     }
   } catch (error) {
     let message = error.message || String(error);

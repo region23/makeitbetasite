@@ -1,11 +1,13 @@
 // Text -> audio with the ONNX graph: the same steps as tiny_vanya.onnx_infer.Speech.speak, for any onnxruntime
 // (onnxruntime-web in the browser, onnxruntime-node in tests). The graph and the JSON metadata come from
 // tiny_vanya.export (web/make_web_onnx.py makes the half-size browser copy).
-import { NothingToPronounce, shorter, utterances } from "./tinyvanya-frontend.mjs?v=20261201-v0411";
-import { guarded } from "./tinyvanya-intonation.mjs?v=20261201-v0411";
+import { NothingToPronounce, shorter, utterances } from "./tinyvanya-frontend.mjs?v=20261204-v0412";
+import { guarded } from "./tinyvanya-intonation.mjs?v=20261204-v0412";
 
 // Both voices sound cleaner three semitones lower (user, 01.12); log F0, the same value as config.DEFAULT_PITCH_SHIFT.
 export const DEFAULT_PITCH_SHIFT = -3 * 0.05776;
+// config.DEFAULT_SPEED: a little faster than trained sounds natural (users, 04.12).
+export const DEFAULT_SPEED = 1.2;
 
 export class Speech {
   constructor(ort, session, meta, frontend) {
@@ -38,7 +40,7 @@ export class Speech {
   }
 
   /** Text of any length -> Float32Array at meta.sample_rate, peak at most 0.99. */
-  async speak(text, voice, speed = 1.0, pitchShift = DEFAULT_PITCH_SHIFT) {
+  async speak(text, voice, speed = DEFAULT_SPEED, pitchShift = DEFAULT_PITCH_SHIFT) {
     const voiceId = this.meta.voices.indexOf(voice);
     if (voiceId < 0) throw new Error(`нет голоса ${voice}`);
     const limit = this.meta.max_tokens - 12, output = [];

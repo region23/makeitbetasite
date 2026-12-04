@@ -301,6 +301,9 @@ export function spokenGreek(text) {
 
 export class NothingToPronounce extends Error {}
 export class UnsupportedAccent extends Error {}
+const UNRESOLVED = [];
+/** Words whose + mark could not be applied since the last call (read as eSpeak does); clears the list. */
+export function takeUnresolvedAccents() { return UNRESOLVED.splice(0); }
 
 export function normalizeText(text) {
   text = text.normalize("NFC").replace(/[«»„“”’–―\[\]{}]/gu, (c) => QUOTES[c]);
@@ -349,6 +352,66 @@ export function softNl(spelling, raw) {
 }
 const STOIT = /(?<![а-яё+\u0301-])(стоит)(?=\s+(?:ли|того|денег|дорого|дешево|дёшево|копеек|рубл[ейяь]+|доллар[а-яё]*|евро|тысяч[а-яё]*|миллион[а-яё]*|(?:[а-яё]+\s+){0,2}(?!(?:пять|шесть|девять|десять|[а-яё]+дцать)(?![а-яё]))[а-яё]+(?:ть|ти|чь)(?:ся|сь)?)(?![а-яё]))/giu;
 const STOIT_PRICE = /(?<![а-яё])(сколько\s+(?:[а-яё]+\s+)?)(стоит)(?![а-яё+\u0301])/giu;
+// text.py _VESA_*: plural веса\u0301 only on clear signs (plural word before, «weights of …» noun after, sentence start).
+const VESA_AFTER = /(?<![а-яё])((?:все|эти|те|наши|ваши|свои|мои|твои|[а-яё]+ые|[а-яё]+[кгхжшщч]ие)\s+)(веса)(?![а-яё+\u0301])/giu;
+const VESA_BEFORE = /(?<![а-яё+\u0301-])(веса)(?=\s+(?:модели|моделей|модель|сети|сетей|сеть|нейросети|нейросетей|слоя|слоёв|слоев|связей|элементов|признаков|нейронов|рёбер|ребер|графа|классификатора)(?![а-яё]))/giu;
+const VESA_START = /(^|[.!?…]\s+)(веса)(?=\s+[а-яё])/gimu;
+// text.py _GEN_PL: genitive singular (stem stress) or plural (ending stress) of masculine nouns with a stressed plural ending.
+const GEN_PL = {
+  "мастера": [1, 3], "доктора": [1, 3], "повара": [1, 3], "директора": [2, 4], "профессора": [2, 4],
+  "инспектора": [2, 4], "учителя": [2, 4], "тенора": [2, 3], "сторожа": [1, 3], "кучера": [1, 3],
+  "фельдшера": [1, 3], "слесаря": [1, 3], "токаря": [1, 3], "пекаря": [1, 3], "лекаря": [1, 3], "егеря": [1, 3],
+  "города": [1, 3], "дома": [1, 2], "леса": [1, 2], "голоса": [1, 3], "берега": [1, 3], "поезда": [1, 3],
+  "острова": [1, 3], "номера": [1, 3], "корпуса": [1, 3], "тона": [1, 2], "бока": [1, 2], "цвета": [1, 2],
+  "тома": [1, 2], "глаза": [1, 2], "адреса": [1, 3], "катера": [1, 3], "купола": [1, 3], "колокола": [1, 4],
+  "пояса": [1, 3], "паспорта": [1, 3], "округа": [1, 3], "сорта": [1, 2], "края": [1, 2], "луга": [1, 2],
+  "рога": [1, 2], "века": [1, 2], "вечера": [1, 3], "ордера": [1, 3], "якоря": [1, 3], "погреба": [1, 3],
+};
+const PEOPLE = new Set(["мастера", "доктора", "повара", "директора", "профессора", "инспектора", "учителя", "тенора",
+  "сторожа", "кучера", "фельдшера", "слесаря", "токаря", "пекаря", "лекаря", "егеря"]);
+const NO_PLURAL_CUE = new Set(["дома", "века"]);
+const GEN_PL_WORD = new RegExp("(?<![а-яё+\\u0301-])(?:" + Object.keys(GEN_PL).join("|") + ")(?![а-яё+\\u0301-])", "giu");
+const GEN_BEFORE = /(?<![а-яё])(?:нет|без|у|от|до|из|для|около|возле|после|кроме|вокруг|мимо|против|вместо|посреди|два|три|четыре|оба|полтора)\s+(?:[а-яё]+(?:ого|его|ой|ей|ых|их)\s+)?$/iu;
+const PL_BEFORE = /(?<![а-яё])(?:все|эти|те|наши|ваши|свои|мои|твои|многие|они|вы|[а-яё]+ые|[а-яё]+[кгхжшщч]ие)\s+$/iu;
+const PL_VERB = "(?!или(?![а-яё]))[а-яё]+(?:ли|лись|ют|ются|ят|ятся)(?![а-яё])";
+const PL_AFTER = new RegExp("^\\s+" + PL_VERB, "iu");
+const PL_AFTER_START = new RegExp("^(?:\\s+[а-яё]+){0,2}\\s+" + PL_VERB, "iu");
+const SENTENCE_START = /(?:^|[.!?…]\s+)$/u;
+
+// text.py _lock_stress: «замок» with a lock word within two words on either side is замо́к.
+const LOCK_CUE = "(?:с?лома[\\p{L}\\p{N}_]*|слом[\\p{L}\\p{N}_]*|взлом[\\p{L}\\p{N}_]*|(?:заел|заед)[\\p{L}\\p{N}_]*|заклин[\\p{L}\\p{N}_]*|ключ[\\p{L}\\p{N}_]*|скважин[\\p{L}\\p{N}_]*|двер[\\p{L}\\p{N}_]*|калитк[\\p{L}\\p{N}_]*|сейф[\\p{L}\\p{N}_]*|" +
+  "чемодан[\\p{L}\\p{N}_]*|кодов[\\p{L}\\p{N}_]*|навесн[\\p{L}\\p{N}_]*|врезн[\\p{L}\\p{N}_]*|вре[зж][\\p{L}\\p{N}_]*|дверн[\\p{L}\\p{N}_]*|амбарн[\\p{L}\\p{N}_]*|отмычк[\\p{L}\\p{N}_]*|щеколд[\\p{L}\\p{N}_]*|защ[её]лк[\\p{L}\\p{N}_]*|" +
+  "личинк[\\p{L}\\p{N}_]*|цилиндров[\\p{L}\\p{N}_]*|электронн[\\p{L}\\p{N}_]*|кнопочн[\\p{L}\\p{N}_]*)";
+const LOCK_BEFORE = new RegExp("(?<![а-яё])" + LOCK_CUE + "(?:[^\\p{L}\\p{N}_.!?;]+[а-яё]+)?[^\\p{L}\\p{N}_.!?;]+$", "iu");
+const LOCK_AFTER = new RegExp("^(?:[^\\p{L}\\p{N}_.!?;]+[а-яё]+)?[^\\p{L}\\p{N}_.!?;]+" + LOCK_CUE + "(?![а-яё])", "iu");
+const ZAMOK = /(?<![а-яё+́-])замок(?![а-яё+́-])/giu;
+
+function lockStress(text) {
+  return text.replace(ZAMOK, (word, index) => {
+    const before = text.slice(0, index), after = text.slice(index + word.length);
+    return LOCK_BEFORE.test(before) || LOCK_AFTER.test(after) ? word.slice(0, 3) + "+" + word.slice(3) : word;
+  });
+}
+
+function genPlStress(text) {
+  return text.replace(GEN_PL_WORD, (word, index) => {
+    const spelling = word.toLowerCase();
+    const [gen, plural] = GEN_PL[spelling];
+    const before = text.slice(0, index), after = text.slice(index + word.length);
+    let vowel;
+    if (GEN_BEFORE.test(before)) vowel = gen;
+    else if (!NO_PLURAL_CUE.has(spelling) && PL_BEFORE.test(before)) vowel = plural;
+    else if (PEOPLE.has(spelling)) {
+      const pluralVerb = PL_AFTER.test(after) || (SENTENCE_START.test(before) && PL_AFTER_START.test(after));
+      vowel = pluralVerb ? plural : gen;
+    } else return word;
+    let count = 0;
+    for (let i = 0; i < spelling.length; i++) {
+      if (isRuVowel(spelling[i]) && ++count === vowel) return word.slice(0, i) + "+" + word.slice(i);
+    }
+    return word;
+  });
+}
 
 function* wordPhones(rawWord) {
   for (const unit of rawWord.split(SEPARATOR)) {
@@ -474,7 +537,13 @@ function v2Pronunciation(spelling, marks, raw, table, requireStress = false) {
     const moved = restress(spelling, raw, current, desired);
     if (moved !== null) return moved;
   }
-  if (marks.length || requireStress) throw new UnsupportedAccent(`нет проверенного произношения ${spelling} с ударением на гласной ${desired}`);
+  if (marks.length) {
+    // text.py: at synthesis a + that cannot be applied does not stop the text; the word is read as eSpeak does (01.12).
+    console.warn(`ударение не поставлено, слово прочитано как в eSpeak: ${spelling} (гласная ${desired})`);
+    UNRESOLVED.push(spelling);
+    return raw;
+  }
+  if (requireStress) throw new UnsupportedAccent(`нет проверенного произношения ${spelling} с ударением на гласной ${desired}`);
   return raw;
 }
 
@@ -552,6 +621,10 @@ export class Frontend {
   inferenceHints(text) {
     // text.py _STOIT / _STOIT_PRICE: сто́ит before an infinitive, a price, «ли»/«того», and after «сколько».
     text = text.replace(STOIT, (m, w) => w.slice(0, 2) + "+" + w.slice(2)).replace(STOIT_PRICE, (m, a, w) => a + w.slice(0, 2) + "+" + w.slice(2));
+    text = text.replace(VESA_AFTER, (m, a, w) => a + w.slice(0, 3) + "+" + w.slice(3)).replace(VESA_BEFORE, (m, w) => w.slice(0, 3) + "+" + w.slice(3))
+      .replace(VESA_START, (m, a, w) => a + w.slice(0, 3) + "+" + w.slice(3));
+    text = genPlStress(text);
+    text = lockStress(text);
     const CONTEXT = /[а-яё]+/gu, strip = (t) => t.toLowerCase().replace(/[+\u0301^]/gu, "");
     const context = strip(text).match(CONTEXT) || [];
     return text.replace(V2_WORD(), (word, index) => {
